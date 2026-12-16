@@ -87,7 +87,8 @@
       }).join('');
       // модель оплаты и зоны показа на этом шаге не выбираются: по умолчанию CPC, поиск и рекомендации — меняются в кампании после создания
       void models; void zones;
-      body = '<div class="ccm-blk"><div class="ccm-hrow"><h4 class="ccm-h4">Товары</h4><div class="ccm-seg">' + modes + '</div></div>' + prod + '</div>';
+      const bonus = S.growth === 'bonus' ? '<label class="ccm-growth-bonus"><input type="checkbox" data-a="bonus"' + (S.useBonus ? ' checked' : '') + '><span><strong>Использовать бонусы</strong><small>Доступно 3 000 бонусов · демо-данные</small></span></label>' : '';
+      body = bonus + '<div class="ccm-blk"><div class="ccm-hrow"><h4 class="ccm-h4">Товары</h4><div class="ccm-seg">' + modes + '</div></div>' + prod + '</div>';
     } else if (isMedia || isOut) {
       const src = isMedia ? MT : OT, cur = isMedia ? S.mtype : S.otype;
       body = '<div role="radiogroup" aria-label="' + t0.title + '" class="ccm-grid2">' + src.map(([k, nm, d, tags]) => {
@@ -134,13 +135,16 @@
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   function close() { if (!root || root.classList.contains('out')) return; const r = root; r.classList.add('out'); setTimeout(() => r.remove(), 200); root = null; document.documentElement.classList.remove('ccm-lock'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function open(forceTool) {
+  function open(forceTool, growth) {
     if (root) return;
     lastFocus = document.activeElement; S = init();
     // Инструмент по умолчанию — по текущему разделу
     const hs = location.hash || '';
     S.tool = /\/tools\/media/.test(hs) ? 'media' : /\/tools\/influence/.test(hs) ? 'infl' : /\/tools\/outdoor/.test(hs) ? 'out' : 'promo';
     if (typeof forceTool === 'string' && TOOLS[forceTool]) S.tool = forceTool;
+    if (growth === 'conversion') S.sel = ['f1'];
+    if (growth === 'bonus') { S.sel = []; S.useBonus = true; }
+    S.growth = growth;
     root = document.createElement('div'); root.className = 'ccm-root'; document.body.appendChild(root);
     document.documentElement.classList.add('ccm-lock');
     render();
@@ -169,12 +173,18 @@
       if (a === 'go') {
         if (el.getAttribute('aria-disabled') === 'true') return;
         const n = S.sel.length, msg = S.tool === 'promo' ? 'Создано ' + pl(n, 'кампания', 'кампании', 'кампаний') : S.tool === 'infl' ? 'Бриф создан' : 'Начинаем настройку: ' + (S.tool === 'media' ? MT.find(m => m[0] === S.mtype)[1] : OT.find(o => o[0] === S.otype)[1]);
-        close(); toast(msg);
+        const demoMessage = S.growth && S.tool === 'promo'
+          ? (S.useBonus ? 'Демо: кампания с бонусами подготовлена' : 'Демо: кампания подготовлена')
+          : msg;
+        close(); toast(demoMessage);
       }
     });
     root.addEventListener('input', ev => { if (ev.target.dataset.a === 'query') set({ query: ev.target.value, open: true }); });
     root.addEventListener('focusin', ev => { if (ev.target.id === 'ccm-prod' && !S.open) set({ open: true }); });
-    root.addEventListener('change', ev => { if (ev.target.dataset.a === 'cat') set({ cat: ev.target.value, query: '', open: true }); });
+    root.addEventListener('change', ev => {
+      if (ev.target.dataset.a === 'cat') set({ cat: ev.target.value, query: '', open: true });
+      if (ev.target.dataset.a === 'bonus') S.useBonus = ev.target.checked;
+    });
   }
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && root) { if (S.open) set({ open: false }); else close(); } });
 
@@ -184,7 +194,7 @@
     if (!b || (root && root.contains(b)) || b.textContent.trim() !== 'Создать кампанию') return;
     ev.preventDefault(); ev.stopPropagation(); open();
   }, true);
-  window.wbOpenCreate = () => open();
+  window.wbOpenCreate = growth => open(growth ? 'promo' : undefined, growth);
 
   // «Подключить» в «Вкладе каналов» открывает окно создания с нужным инструментом
   window.addEventListener('click', ev => {

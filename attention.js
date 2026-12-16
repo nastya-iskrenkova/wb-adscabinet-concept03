@@ -103,6 +103,19 @@
       `<span data-tile="${n}" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></span>`).join('')}</span>`
   }
   const chevron='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  const growthOffers=[
+    {key:'bonus', title:'Запустите кампанию за бонусы', detail:'Доступно 3 000 бонусов на продвижение товаров', action:'Использовать бонусы'},
+    {key:'conversion', title:'Продвиньте товар с высокой конверсией', detail:'Фоторамка 10×15, дерево · Конверсия в заказ 12% за 7 дней', action:'Продвинуть товар'}
+  ]
+  function growthSection(){
+    return `<div class="tv-growth" role="group" aria-labelledby="tv-growth-title">
+      <h3 id="tv-growth-title">Возможности для роста</h3>
+      ${growthOffers.map(offer=>`<button type="button" class="tv-row tv-growth-row font-als" data-growth="${offer.key}">
+        <span class="tv-copy"><strong>${offer.title}</strong><span class="tv-growth-detail font-gs">${offer.detail}</span></span>
+        <span class="tv-action rs-btn font-als">${offer.action}</span>
+      </button>`).join('')}
+    </div>`
+  }
   function row(items,full=false){
     const f=items[0]
     const tone=f.key==='traffic'?'check':f.priority?'risk':'stop'
@@ -158,8 +171,10 @@
     const noResults=visual!=='base'&&list.length?
       `<div class="tv-clear"><strong class="font-als">По выбранным инструментам нет срочных задач</strong>
       <button class="rs-link" data-settings>Настроить инструменты</button></div>`:clearState()
-    host.innerHTML=(homeList(list).slice(0,4).map(items=>row(items)).join('')+notice)||noResults
-    host.querySelectorAll('.tv-row').forEach(el=>{
+    const showGrowth=visual==='growth'&&selectedChannels.includes(promo)
+    const urgentContent=homeList(list).slice(0,4).map(items=>row(items)).join('')+notice
+    host.innerHTML=(urgentContent||(showGrowth?'<p class="tv-growth-clear">Срочных задач нет</p>':noResults))+(showGrowth?growthSection():'')
+    host.querySelectorAll('.tv-row[data-group]').forEach(el=>{
       const old=previous.get(el.dataset.group)
       if(old&&old.innerHTML===el.innerHTML&&shown.has(old))shown.add(el)
       else impressions.observe(el)
@@ -178,7 +193,7 @@
     if(!host?.isConnected)return
     render()
     if(!container||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const rows=[...container.querySelectorAll('.tv-row')]
+    const rows=[...container.querySelectorAll('.tv-row[data-group]')]
     const updated=rows.find(el=>el.dataset.group===group)
     const timing={duration:460,easing:'cubic-bezier(.22,.7,.25,1)'}
     if(updated){
@@ -202,7 +217,7 @@
       removed.animate([{opacity:1},{opacity:0,transform:'translateY(-5px)'}],{duration:240}).onfinish=()=>slot.remove()
       return
     }
-    container.insertBefore(slot,rows[index]||container.querySelector('.tv-error,details,[data-all]'))
+    container.insertBefore(slot,rows[index]||container.querySelector('.tv-error,.tv-growth,details,[data-all]'))
     if(container!==host)dialog.scrollTop=Math.max(0,slot.offsetTop-dialog.querySelector('.tv-head').offsetHeight-24)
     const height=slot.offsetHeight+(container===host?4:0)
     const incoming=rows.find(el=>!previous.slice(0,4).includes(el.dataset.group))
@@ -518,6 +533,7 @@
     if(!b)return
     if(b.hasAttribute('data-close'))return dialog.close()
     if(pending)return progress()
+    if(b.dataset.growth)return window.wbOpenCreate?.(b.dataset.growth)
     if(b.matches('[data-connect],[data-confirm],[data-cancel]'))return connect(b)
     if(b.hasAttribute('data-settings'))return settings()
     if(b.dataset.severity){severity=b.dataset.severity;return all('[data-severity="'+severity+'"]')}
@@ -537,7 +553,7 @@
     const target=rows.find(el=>el.dataset.group===origin)||host.closest('section').querySelector('.wb-allbtn')
     target?.focus({preventScroll:true})
   }
-  const variants={base:'Исходный',mono:'Финальный'}
+  const variants={base:'Исходный',mono:'Финальный',growth:'С ростом'}
   const archive={tags:'Теги',lines:'3 строки'}
   const requested=new URLSearchParams(location.search).get('visual')
   let visual=Object.hasOwn(variants,requested)||Object.hasOwn(archive,requested)?requested:'mono'
