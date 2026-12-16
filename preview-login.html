@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход в превью</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 20%, #ebe3ff, transparent 64%), #f5f4f8;
+      color: #1b1b1f;
+      font: 16px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main {
+      width: min(100%, 416px);
+      padding: clamp(24px, 7vw, 36px);
+      border: 1px solid #eae5f1;
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: 0 20px 56px #25144019;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650 }
+    .mark { padding: 4px 9px; border-radius: 8px; background: #20192d; color: white; letter-spacing: .04em }
+    h1 { margin: 24px 0 6px; font-size: clamp(24px, 6vw, 30px); line-height: 1.15; letter-spacing: -.025em }
+    p { margin: 0; color: #686574 }
+    form { margin-top: 24px }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 650 }
+    input, button { width: 100%; min-height: 48px; border-radius: 12px; font: inherit }
+    input { border: 1px solid #dcd7e4; padding: 0 13px; color: inherit; background: #faf9fc }
+    input[aria-invalid="true"] { border-color: #b83255 }
+    button { margin-top: 16px; border: 0; background: #822be5; color: white; font-weight: 650; cursor: pointer }
+    button:hover { background: #7022ca }
+    :focus-visible { outline: 2px solid #8a38ea; outline-offset: 3px }
+    .error { margin-top: 8px; color: #a32643; font-size: 14px }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="login-title">
+    <div class="brand"><span class="mark">ADS</span> Рекламный кабинет</div>
+    <h1 id="login-title">Вход в превью</h1>
+    <p>Введите пароль, чтобы открыть прототип.</p>
+    <form method="post">
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="512" required {{input-status}}>
+      {{error}}
+      <button type="submit">Войти</button>
+    </form>
+  </main>
+</body>
+</html>

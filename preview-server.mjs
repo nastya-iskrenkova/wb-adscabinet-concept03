@@ -1,6 +1,6 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,10 @@ if (!password) {
 }
 
 const root = await realpath(fileURLToPath(new URL('.', import.meta.url)));
+const loginTemplate = await readFile(resolve(root, 'preview-login.html'), 'utf8');
+const loginPages = new Set(['/', '/index.html', '/attention-lab.html']);
+const sessions = new Map();
+const sessionLifetime = 8 * 60 * 60;
 const entryFiles = new Set([
   '/index.html', '/attention-lab.html', '/attention.css', '/attention.js',
   '/assistant.js', '/create-modal.js', '/research.js', '/hand-cursor.svg',
@@ -28,30 +32,70 @@ const mime = {
 };
 
 const digest = value => createHash('sha256').update(value).digest();
-const expected = digest('preview:' + password);
+const expected = digest(password);
 
 function isAuthorized(header) {
-  const credentials = /^Basic ([A-Za-z0-9+/]+={0,2})$/i.exec(header ?? '');
-  return credentials !== null &&
-    timingSafeEqual(expected, digest(Buffer.from(credentials[1], 'base64')));
+  const token = /(?:^|;\s*)ads_preview=([a-f0-9]{64})(?:;|$)/.exec(header ?? '')?.[1];
+  return token && (sessions.get(token) ?? 0) > Date.now();
+}
+
+function showLogin(res, status, message = '') {
+  const body = loginTemplate
+    .replace('{{input-status}}', message ? 'aria-invalid="true" aria-describedby="login-error"' : '')
+    .replace('{{error}}', message ? `<p class="error" id="login-error" role="alert">${message}</p>` : '');
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+    'Referrer-Policy': 'no-referrer',
+  }).end(body);
+}
+
+async function signIn(req, res, url) {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 8192) {
+      res.writeHead(413).end();
+      return;
+    }
+  }
+  const submitted = new URLSearchParams(body).get('password') ?? '';
+  if (!timingSafeEqual(expected, digest(submitted))) {
+    showLogin(res, 401, 'Неверный пароль. Попробуйте ещё раз.');
+    return;
+  }
+
+  const now = Date.now();
+  for (const [token, expiry] of sessions) {
+    if (expiry <= now) sessions.delete(token);
+  }
+  const token = randomBytes(32).toString('hex');
+  sessions.set(token, now + sessionLifetime * 1000);
+  const secure = host === '127.0.0.1' ? '' : '; Secure';
+  res.writeHead(303, {
+    Location: url.pathname + url.search,
+    'Set-Cookie': `ads_preview=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${sessionLifetime}${secure}`,
+  }).end();
 }
 
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (!isAuthorized(req.headers.authorization)) {
-    res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Ads Cabinet Preview", charset="UTF-8"' });
-    res.end('Authentication required.');
-    return;
-  }
-
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.writeHead(405, { Allow: 'GET, HEAD' }).end();
-    return;
-  }
-
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'POST' && loginPages.has(url.pathname)) {
+      await signIn(req, res, url);
+      return;
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
+    if (!isAuthorized(req.headers.cookie)) {
+      if (loginPages.has(url.pathname)) showLogin(res, 401);
+      else res.writeHead(401).end();
+      return;
+    }
     const path = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
     const contentType = mime[extname(path)];
     const isAsset = /^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(path);
