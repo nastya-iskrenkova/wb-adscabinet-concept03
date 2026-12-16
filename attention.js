@@ -107,10 +107,14 @@
     {key:'bonus', tag:'Доступно 3 000 бонусов', title:'Запустите кампанию за бонусы', detail:'Продвижение товаров', action:'Использовать бонусы'},
     {key:'conversion', tag:'Конверсия в заказ 12% за 7 дней', title:'Продвиньте товар с высокой конверсией', detail:'Продвижение · Фоторамка 10×15, дерево', action:'Продвинуть товар'}
   ]
+  const canShowGrowth=()=>visual==='growth'&&selectedChannels.includes(promo)
+  const homeTaskLimit=()=>canShowGrowth()?4-growthOffers.length:4
+
   function growthSection(){
     return `<div class="tv-growth" role="group" aria-labelledby="tv-growth-title">
       <h3 id="tv-growth-title">Возможности для роста</h3>
-      ${growthOffers.map(offer=>`<button type="button" class="tv-row font-als" data-tone="check" data-growth="${offer.key}">
+      ${growthOffers.map(offer=>`<button type="button" class="tv-row font-als" data-growth="${offer.key}">
+        ${showPreviews?`<img class="tv-preview tv-growth-preview" src="./assets/attention-growth-${offer.key}.jpg" alt="" width="36" height="48">`:''}
         <span class="tv-copy">
           <span class="block text-[16px] font-[554] text-black leading-[22px]">${offer.title}</span>
           <span class="tv-meta font-gs"><span class="tv-tag">${offer.tag}</span><span>${offer.detail}</span></span>
@@ -174,8 +178,8 @@
     const noResults=visual!=='base'&&list.length?
       `<div class="tv-clear"><strong class="font-als">По выбранным инструментам нет срочных задач</strong>
       <button class="rs-link" data-settings>Настроить инструменты</button></div>`:clearState()
-    const showGrowth=visual==='growth'&&selectedChannels.includes(promo)
-    const urgentContent=homeList(list).slice(0,4).map(items=>row(items)).join('')+notice
+    const showGrowth=canShowGrowth()
+    const urgentContent=homeList(list).slice(0,homeTaskLimit()).map(items=>row(items)).join('')+notice
     host.innerHTML=(urgentContent||(showGrowth?'<p class="tv-growth-clear">Срочных задач нет</p>':noResults))+(showGrowth?growthSection():'')
     host.querySelectorAll('.tv-row[data-group]').forEach(el=>{
       const old=previous.get(el.dataset.group)
@@ -203,7 +207,7 @@
       updated.querySelector('.tv-copy').animate([{opacity:.4},{opacity:1}],timing)
       return
     }
-    if(index<0||(container===host&&index>=4))return
+    if(index<0||(container===host&&index>=homeTaskLimit()))return
     const slot=document.createElement('div')
     slot.inert=true
     slot.setAttribute('aria-hidden','true')
@@ -223,7 +227,7 @@
     container.insertBefore(slot,rows[index]||container.querySelector('.tv-error,.tv-growth,details,[data-all]'))
     if(container!==host)dialog.scrollTop=Math.max(0,slot.offsetTop-dialog.querySelector('.tv-head').offsetHeight-24)
     const height=slot.offsetHeight+(container===host?4:0)
-    const incoming=rows.find(el=>!previous.slice(0,4).includes(el.dataset.group))
+    const incoming=rows.find(el=>!previous.slice(0,homeTaskLimit()).includes(el.dataset.group))
     if(incoming&&container===host){
       incoming.style.overflow='hidden'
       incoming.animate([{height:'0px',opacity:0,paddingBlock:'0px'},
@@ -627,7 +631,7 @@
       empty=next==='empty'
       if(empty)failure=false
       if(archive[next])showPreviews=false
-      if(next==='mono'&&(wasEmpty||priorVisual!=='mono'))showPreviews=true
+      if((next==='mono'||next==='growth')&&(wasEmpty||priorVisual!==next))showPreviews=true
       select(empty?visual:next)
       if(archive[next])trigger.focus({preventScroll:true})
       if(wasEmpty!==empty||priorVisual!==visual||priorPreviews!==showPreviews)render()
