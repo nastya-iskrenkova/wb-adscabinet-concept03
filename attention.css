@@ -307,11 +307,8 @@ dialog.tv-list[data-tv-style=base]{scroll-padding-top:80px}
   }
 }
 
-.tv-growth{margin-top:12px;padding:4px 0 0}
-.tv-growth h3{margin:0 12px 8px;color:#494550;font-size:14px;font-weight:600}
 [data-tv-style=growth] [data-growth] .tv-tag{background:#f0e5ff;color:#6920a4}
 .tv-growth-preview{height:auto;object-fit:cover;border-radius:8px}
-.tv-growth-clear{padding:10px 12px;color:#686574;font-size:13px;line-height:18px}
 .ccm-growth-bonus{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin-bottom:16px;border:1px solid #e8def5;border-radius:12px;background:#fbf8ff;cursor:pointer}
 .ccm-growth-bonus input{margin-top:3px;accent-color:#9c45fd}
 .ccm-growth-bonus strong,.ccm-growth-bonus small{display:block}

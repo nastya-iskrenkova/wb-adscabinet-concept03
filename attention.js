@@ -110,18 +110,15 @@
   const canShowGrowth=()=>visual==='growth'&&selectedChannels.includes(promo)
   const homeTaskLimit=()=>canShowGrowth()?4-growthOffers.length:4
 
-  function growthSection(){
-    return `<div class="tv-growth" role="group" aria-labelledby="tv-growth-title">
-      <h3 id="tv-growth-title">Возможности для роста</h3>
-      ${growthOffers.map(offer=>`<button type="button" class="tv-row font-als" data-growth="${offer.key}">
+  function growthRows(){
+    return growthOffers.map(offer=>`<button type="button" class="tv-row font-als" data-growth="${offer.key}">
         ${showPreviews?`<img class="tv-preview tv-growth-preview" src="./assets/attention-growth-${offer.key}.jpg" alt="" width="36" height="48">`:''}
         <span class="tv-copy">
           <span class="block text-[16px] font-[554] text-black leading-[22px]">${offer.title}</span>
           <span class="tv-meta font-gs"><span class="tv-tag">${offer.tag}</span><span>${offer.detail}</span></span>
         </span>
         <span class="tv-action rs-btn font-als shrink-0">${offer.action}</span>
-      </button>`).join('')}
-    </div>`
+      </button>`).join('')
   }
   function row(items,full=false){
     const f=items[0]
@@ -173,14 +170,15 @@
     const section=host.closest('section')
     const previous=new Map([...host.querySelectorAll('.tv-row[data-group]')].map(el=>[el.dataset.group,el]))
     for(const el of previous.values())impressions.unobserve(el)
-    section.querySelector('.tv-all span').textContent='Все рекомендации'+(list.length?' · '+list.length:'')
+    const total=list.length+(visual==='growth'?growthOffers.length:0)
+    section.querySelector('.tv-all span').textContent='Все рекомендации'+(total?' · '+total:'')
     const notice=!list.length||visual==='base'||selectedChannels.includes(media)?error():''
     const noResults=visual!=='base'&&list.length?
       `<div class="tv-clear"><strong class="font-als">По выбранным инструментам нет срочных задач</strong>
       <button class="rs-link" data-settings>Настроить инструменты</button></div>`:clearState()
     const showGrowth=canShowGrowth()
     const urgentContent=homeList(list).slice(0,homeTaskLimit()).map(items=>row(items)).join('')+notice
-    host.innerHTML=(urgentContent||(showGrowth?'<p class="tv-growth-clear">Срочных задач нет</p>':noResults))+(showGrowth?growthSection():'')
+    host.innerHTML=(urgentContent||(showGrowth?'':noResults))+(showGrowth?growthRows():'')
     host.querySelectorAll('.tv-row[data-group]').forEach(el=>{
       const old=previous.get(el.dataset.group)
       if(old&&old.innerHTML===el.innerHTML&&shown.has(old))shown.add(el)
@@ -224,7 +222,7 @@
       removed.animate([{opacity:1},{opacity:0,transform:'translateY(-5px)'}],{duration:240}).onfinish=()=>slot.remove()
       return
     }
-    container.insertBefore(slot,rows[index]||container.querySelector('.tv-error,.tv-growth,details,[data-all]'))
+    container.insertBefore(slot,rows[index]||container.querySelector('.tv-error,[data-growth],details,[data-all]'))
     if(container!==host)dialog.scrollTop=Math.max(0,slot.offsetTop-dialog.querySelector('.tv-head').offsetHeight-24)
     const height=slot.offsetHeight+(container===host?4:0)
     const incoming=rows.find(el=>!previous.slice(0,homeTaskLimit()).includes(el.dataset.group))
@@ -330,6 +328,7 @@
     view='all'
     const list=groups(),matches=filtered(list)
     const subset=list.filter(([f])=>toolsFilter.includes(f.channel))
+    const growthCount=visual==='growth'&&toolsFilter.includes(promo)?growthOffers.length:0
     if(opening)log('open_all',list.flat())
     const filters=[['all','Все'],['urgent','Критичные'],['risk','Риски'],['check','Диагностика']]
     const controls=visual==='base'?'':`<div class="tv-filters">
@@ -340,11 +339,14 @@
           ${channels.map((c,i)=>`<label><input type="checkbox" data-tool="${i}" value="${c}" ${toolsFilter.includes(c)?'checked':''}>${c}</label>`).join('')}
         </div>
       </details>
-      <div role="group" aria-label="Срочность">${filters.map(([id,label])=>`<button data-severity="${id}" aria-pressed="${severity===id}">${label} ${subset.filter(([f])=>id==='all'||level(f)===id).length}</button>`).join('')}</div>
+      <div role="group" aria-label="Срочность">${filters.map(([id,label])=>{
+        const count=id==='all'?subset.length+growthCount:subset.filter(([f])=>level(f)===id).length
+        return `<button data-severity="${id}" aria-pressed="${severity===id}">${label} ${count}</button>`
+      }).join('')}</div>
     </div>`
-    const content=matches.map(items=>row(items,true)).join('')
+    const content=matches.map(items=>row(items,true)).join('')+(growthCount&&severity==='all'?growthRows():'')
     const noMatches=controls&&!toolsFilter.length?'<div class="tv-clear">Выберите хотя бы один инструмент</div>':
-      list.length?'<div class="tv-clear">Нет рекомендаций по этим фильтрам</div>':failure?'':clearState()
+      list.length||growthCount?'<div class="tv-clear">Нет рекомендаций по этим фильтрам</div>':failure?'':clearState()
     panel('Все рекомендации',`<div class="tv-body">${content||noMatches}${error()}</div>`,false,controls)
     if(controls){
       const menu=dialog.querySelector('.tv-tools')
@@ -540,7 +542,14 @@
     if(!b)return
     if(b.hasAttribute('data-close'))return dialog.close()
     if(pending)return progress()
-    if(b.dataset.growth)return window.wbOpenCreate?.(b.dataset.growth)
+    if(b.dataset.growth){
+      const open=()=>window.wbOpenCreate?.(b.dataset.growth)
+      if(dialog.open){
+        dialog.addEventListener('close',open,{once:true})
+        dialog.close()
+      }else open()
+      return
+    }
     if(b.matches('[data-connect],[data-confirm],[data-cancel]'))return connect(b)
     if(b.hasAttribute('data-settings'))return settings()
     if(b.dataset.severity){severity=b.dataset.severity;return all('[data-severity="'+severity+'"]')}
