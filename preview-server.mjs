@@ -8,7 +8,8 @@ import { pipeline } from 'node:stream/promises';
 
 const password = process.env.PREVIEW_PASSWORD;
 const passwordHash = process.env.PREVIEW_PASSWORD_SHA256;
-if (!password && !/^[a-f0-9]{64}$/i.test(passwordHash ?? '')) {
+const passwordRequired = process.env.PREVIEW_PUBLIC !== '1';
+if (passwordRequired && !password && !/^[a-f0-9]{64}$/i.test(passwordHash ?? '')) {
   console.error('Укажите PREVIEW_PASSWORD или PREVIEW_PASSWORD_SHA256 перед запуском превью.');
   process.exit(1);
 }
@@ -33,7 +34,9 @@ const mime = {
 };
 
 const digest = value => createHash('sha256').update(value).digest();
-const expected = password ? digest(password) : Buffer.from(passwordHash, 'hex');
+const expected = passwordRequired
+  ? (password ? digest(password) : Buffer.from(passwordHash, 'hex'))
+  : null;
 
 function isAuthorized(header) {
   const token = /(?:^|;\s*)ads_preview=([a-f0-9]{64})(?:;|$)/.exec(header ?? '')?.[1];
@@ -88,7 +91,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(204).end();
       return;
     }
-    if (req.method === 'POST' && loginPages.has(url.pathname)) {
+    if (passwordRequired && req.method === 'POST' && loginPages.has(url.pathname)) {
       await signIn(req, res, url);
       return;
     }
@@ -96,7 +99,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    if (!isAuthorized(req.headers.cookie)) {
+    if (passwordRequired && !isAuthorized(req.headers.cookie)) {
       if (loginPages.has(url.pathname)) showLogin(res, 401);
       else res.writeHead(401).end();
       return;
@@ -127,5 +130,5 @@ const server = createServer(async (req, res) => {
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT ?? 5173);
 server.listen(port, host, () => {
-  console.log(`Превью с паролем запущено на http://${host}:${server.address().port}/`);
+  console.log(`Превью запущено на http://${host}:${server.address().port}/`);
 });
