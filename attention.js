@@ -331,6 +331,8 @@
     const growthCount=visual==='growth'&&toolsFilter.includes(promo)?growthOffers.length:0
     if(opening)log('open_all',list.flat())
     const filters=[['all','Все'],['urgent','Критичные'],['risk','Риски'],['check','Диагностика']]
+    if(visual==='growth')filters.push(['growth','Для роста'])
+    const growthOnly=severity==='growth'
     const controls=visual==='base'?'':`<div class="tv-filters">
       <details class="tv-tools">
         <summary><span>${toolsFilter.length===channels.length?'Все инструменты':toolsFilter.length===1?toolsFilter[0]:toolsFilter.length?'Инструменты · '+toolsFilter.length:'Выберите инструменты'}</span>${chevron}</summary>
@@ -339,15 +341,19 @@
           ${channels.map((c,i)=>`<label><input type="checkbox" data-tool="${i}" value="${c}" ${toolsFilter.includes(c)?'checked':''}>${c}</label>`).join('')}
         </div>
       </details>
-      <div role="group" aria-label="Срочность">${filters.map(([id,label])=>{
-        const count=id==='all'?subset.length+growthCount:subset.filter(([f])=>level(f)===id).length
+      <div role="group" aria-label="Тип рекомендаций">${filters.map(([id,label])=>{
+        let count=subset.filter(([f])=>level(f)===id).length
+        if(id==='all')count=subset.length+growthCount
+        if(id==='growth')count=growthCount
         return `<button data-severity="${id}" aria-pressed="${severity===id}">${label} ${count}</button>`
       }).join('')}</div>
     </div>`
-    const content=matches.map(items=>row(items,true)).join('')+(growthCount&&severity==='all'?growthRows():'')
+    const content=matches.map(items=>row(items,true)).join('')+
+      (growthCount&&(severity==='all'||growthOnly)?growthRows():'')
     const noMatches=controls&&!toolsFilter.length?'<div class="tv-clear">Выберите хотя бы один инструмент</div>':
+      growthOnly?'<div class="tv-clear">Нет предложений для роста по выбранным инструментам</div>':
       list.length||growthCount?'<div class="tv-clear">Нет рекомендаций по этим фильтрам</div>':failure?'':clearState()
-    panel('Все рекомендации',`<div class="tv-body">${content||noMatches}${error()}</div>`,false,controls)
+    panel('Все рекомендации',`<div class="tv-body">${content||noMatches}${growthOnly?'':error()}</div>`,false,controls)
     if(controls){
       const menu=dialog.querySelector('.tv-tools')
       menu.open=focus?.startsWith('[data-tool')||false
