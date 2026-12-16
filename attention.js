@@ -104,15 +104,18 @@
   }
   const chevron='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   const growthOffers=[
-    {key:'bonus', title:'Запустите кампанию за бонусы', detail:'Доступно 3 000 бонусов на продвижение товаров', action:'Использовать бонусы'},
-    {key:'conversion', title:'Продвиньте товар с высокой конверсией', detail:'Фоторамка 10×15, дерево · Конверсия в заказ 12% за 7 дней', action:'Продвинуть товар'}
+    {key:'bonus', tag:'Доступно 3 000 бонусов', title:'Запустите кампанию за бонусы', detail:'Продвижение товаров', action:'Использовать бонусы'},
+    {key:'conversion', tag:'Конверсия в заказ 12% за 7 дней', title:'Продвиньте товар с высокой конверсией', detail:'Продвижение · Фоторамка 10×15, дерево', action:'Продвинуть товар'}
   ]
   function growthSection(){
     return `<div class="tv-growth" role="group" aria-labelledby="tv-growth-title">
       <h3 id="tv-growth-title">Возможности для роста</h3>
-      ${growthOffers.map(offer=>`<button type="button" class="tv-row tv-growth-row font-als" data-growth="${offer.key}">
-        <span class="tv-copy"><strong>${offer.title}</strong><span class="tv-growth-detail font-gs">${offer.detail}</span></span>
-        <span class="tv-action rs-btn font-als">${offer.action}</span>
+      ${growthOffers.map(offer=>`<button type="button" class="tv-row font-als" data-tone="check" data-growth="${offer.key}">
+        <span class="tv-copy">
+          <span class="block text-[16px] font-[554] text-black leading-[22px]">${offer.title}</span>
+          <span class="tv-meta font-gs"><span class="tv-tag">${offer.tag}</span><span>${offer.detail}</span></span>
+        </span>
+        <span class="tv-action rs-btn font-als shrink-0">${offer.action}</span>
       </button>`).join('')}
     </div>`
   }
@@ -164,7 +167,7 @@
     if(!host?.isConnected)return
     const list=groups()
     const section=host.closest('section')
-    const previous=new Map([...host.querySelectorAll('.tv-row')].map(el=>[el.dataset.group,el]))
+    const previous=new Map([...host.querySelectorAll('.tv-row[data-group]')].map(el=>[el.dataset.group,el]))
     for(const el of previous.values())impressions.unobserve(el)
     section.querySelector('.tv-all span').textContent='Все рекомендации'+(list.length?' · '+list.length:'')
     const notice=!list.length||visual==='base'||selectedChannels.includes(media)?error():''
