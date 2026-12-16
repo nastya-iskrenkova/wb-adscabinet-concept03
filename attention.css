@@ -301,3 +301,8 @@ dialog.tv-list[data-tv-style=base]{scroll-padding-top:80px}
 .tv-connect-action:hover{background:var(--tool-icon)}
 .tv-connect-action:focus-visible{outline:2px solid var(--tool-accent);outline-offset:2px}
 @media(max-width:430px){.tv-tool-card{grid-template-columns:40px minmax(0,1fr)}.tv-connect-action{grid-column:2;justify-self:start}}
+@media (width < 1024px) {
+  html.rs-home main > .flex.flex-col.gap-4 > div:has(#attention-title) {
+    order: -1;
+  }
+}
