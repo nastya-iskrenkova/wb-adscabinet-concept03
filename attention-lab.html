@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Требует внимания · Сравнение концепций</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f9;color:#19191d;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter",Arial,sans-serif}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:0;background:none;border-radius:10px;padding:8px 12px}
+button:hover{background:#12122009}
+button:focus-visible,select:focus-visible{outline:2px solid #7353df}
+button:disabled{opacity:.5;cursor:default}
+header,main{max-width:1160px;margin:auto;padding:0 28px}
+header,.bar,.inline,.line,.actions,.summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px;border-bottom:1px solid #e6e6ea}
+.brand{font-size:17px;font-weight:650;letter-spacing:-.4px}
+.brand b{display:inline-block;background:#18181c;color:white;border-radius:22px;padding:4px 13px;margin-right:8px;letter-spacing:-1px}
+.muted,small{color:#686875;font-size:13px;font-weight:400}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-1px;margin:42px 0 24px}
+h2,h3,p{margin:0}h2{font-size:19px;line-height:26px;letter-spacing:-.45px}h3{font-size:16px;letter-spacing:-.25px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px;align-items:start}
+nav{display:grid;gap:8px}
+nav button{text-align:left;display:flex;align-items:flex-start;gap:11px;padding:16px;border-radius:18px;border:1px solid transparent}
+nav button[aria-pressed=true]{background:white;border-color:#e4e4eb;box-shadow:0 3px 12px #24243407}
+nav b{display:block;font-size:16px;margin-bottom:4px}
+nav i{display:grid;place-items:center;min-width:30px;height:30px;background:#e8e8ee;color:#62626a;font-size:13px;font-weight:600;border-radius:10px;font-style:normal}
+nav [aria-pressed=true] i,.primary{background:#1b1b20;color:white}
+.primary:hover{background:#37373e}
+.stage{background:#eeeef1;border-radius:24px;padding:4px;container-type:inline-size}
+.bar{padding:10px 12px 12px;flex-wrap:wrap}
+.link{color:#256cd9;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 4px}
+.link:after{content:'›';font:20px/16px Arial}
+.line,.blank{background:white;border-radius:16px;padding:16px;margin-top:4px}
+.line:first-child{margin-top:0}
+.line .copy{flex:1}
+.meta,.filters,.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta{margin-top:6px}
+.tag{background:#fee7e1;color:#991b1b;display:inline-flex;align-items:center;font:500 11.2px/14px "Google Sans",Arial,sans-serif;letter-spacing:.2px;padding:0 10px;height:20px;border-radius:16px}
+.t1{background:#ffe9d6;color:#9a4a12}.t2{background:#f0f0f2;color:#63616c}
+.filters,.summary{padding:0 12px 10px;flex-wrap:wrap}
+.filters button,.filters select,.summary button{background:white;font-weight:500;font-size:13px;border-radius:10px}
+.filters button[aria-pressed=true]{background:#1b1b20;color:white}
+.filters select{margin-left:auto;max-width:100%}
+.summary span{padding:5px 0}
+.summary button{display:inline-flex;align-items:center;gap:7px}
+.tools{flex-wrap:nowrap}
+.more{font-size:17px;letter-spacing:1px;color:#686875;padding:6px}
+.blank{text-align:center;padding:35px}
+.note{padding:14px 14px 30px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+dialog{background:white;border:0;padding:24px;width:min(460px,calc(100% - 16px));max-width:100%;max-height:calc(100dvh - 16px);border-radius:24px;color:inherit}
+dialog::backdrop{background:#17172550}
+dialog .line{border-bottom:1px solid #eee;border-radius:0;padding:14px 0}
+dialog .bar{padding:0 0 16px}
+dialog .bar h2{flex:1}
+.close{background:#f3f3f6;font-size:22px;line-height:22px}
+.actions{margin-top:20px}
+.actions .primary{padding:12px 18px;font-weight:500}
+.field,.option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+.option{justify-content:flex-start;cursor:pointer}
+.option span{flex:1}
+.option small{display:block;margin-top:3px}
+input[type=checkbox],input[type=radio]{accent-color:#9342ee;width:18px;height:18px}
+select,input[type=number],input[type=text]{border:0;border-radius:10px;background:#f3f3f6;padding:10px;max-width:52%}
+dialog h3{margin-top:18px}
+dialog .copy h3{margin:0}
+dialog p{margin:8px 0 12px}
+dialog .wide{width:100%;text-align:left;padding:14px 6px;border-bottom:1px solid #eee;border-radius:0}
+dialog .actions{position:sticky;bottom:-24px;background:white;padding:12px 0}
+#feedback{color:#247443}
+@container(max-width:570px){.line{display:block;padding:13px}.tools{justify-content:space-between;margin-top:6px}.link{padding-left:0}.bar{gap:4px}.filters select{margin-left:0}}
+@media(max-width:880px){.layout{grid-template-columns:1fr;gap:16px}nav{grid-template-columns:repeat(2,1fr)}nav button{padding:10px;justify-content:center;text-align:center;align-items:center}nav small,nav i{display:none}nav b{font-size:14px;margin:0}header,main{padding:0 14px}header{height:62px}h1{margin:24px 0 18px}.brand{font-size:15px}.note{flex-wrap:wrap}}
+@media(max-width:560px){nav{gap:2px}nav button{padding:10px 2px;border-radius:12px}nav b{font-size:12px}.brand span{display:none}dialog .line{display:block}.note{padding:12px 4px}.filters{gap:4px}.filters button{padding:8px}.bar h2{width:100%}}
+#profileButton{display:flex;align-items:center;gap:7px;color:#44444f;font-size:13px;font-weight:500;background:white;padding:7px 10px}
+#profileButton:hover{background:#e2e2e7}
+#profileButton[hidden]{display:none}
+.bar .right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.filters button{white-space:nowrap}
+.filters .resetFilter{background:none;color:#256cd9;padding:6px}
+.filters .levels{display:flex;gap:5px;flex-wrap:wrap}
+@container(max-width:680px){
+ .filters .levels{width:100%}
+ .filters select{margin-left:0}
+ .bar .right{width:100%;justify-content:space-between;gap:5px}
+ .bar .right:has(#profileButton[hidden]){width:auto}
+}
+@container(max-width:420px){
+ .filters .levels{display:grid;grid-template-columns:1fr 1fr}
+ .bar .right{align-items:flex-start}
+ .bar .right .link{font-size:13px}
+}
+#panel:has(.filters){width:min(720px,calc(100vw - 16px))}
+#panel .filters{padding:10px;background:#f4f4f7;border-radius:16px;margin:6px 0}
+#panel .line{flex-wrap:wrap}
+#panel .copy{min-width:min(270px,100%)}
+.channelOption{padding:17px 0;cursor:pointer;font-size:15px;font-weight:500}
+.channelOption input{appearance:none;flex:none;width:42px;height:24px;border-radius:14px;background:#d6d6de;padding:3px;margin:0}
+.channelOption input:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:100%;box-shadow:0 1px 3px #0002}
+.channelOption input:checked{background:#9342ee}
+.channelOption input:checked:before{transform:translateX(18px)}
+.channelOption small{display:block;margin-top:3px}
+#panel .filters select{max-width:100%}
+#panel .levels{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:880px){nav button:last-child{grid-column:1/-1}}
+@media(max-width:560px){#panel .levels{display:grid;grid-template-columns:1fr 1fr;width:100%}#panel .filters select{margin-left:0}}
+.caption{display:flex;align-items:center;gap:4px}
+#channelGear{width:32px;height:32px;padding:6px;color:#666673}
+#channelGear svg{width:20px;height:20px}
+</style>
+<header><div class="brand"><b>WB</b> Реклама <span class="muted"> / Концепции</span></div><button id="reset">↺ Сбросить демо</button></header>
+<main><h1>Требует внимания</h1>
+<div class="layout"><nav id="modes" aria-label="Концепции"></nav>
+<div><section class="stage"><div class="bar"><div class="caption"><h2>Требует внимания</h2><button id="channelGear" data-settings hidden title="Настроить инструменты" aria-label="Настроить инструменты"></button></div><div class="right"><button hidden id="profileButton" data-settings aria-label="Настроить рекомендации"></button><button class="link" id="all"></button></div></div><div id="options"></div><div id="rows"></div></section>
+<div class="note"><span class="muted" id="count"></span><span id="feedback" role="status"></span></div></div></div>
+</main><dialog id="panel" aria-labelledby="heading"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const channels=['Продвижение','Медиа','Наружная реклама']
+const concepts=[['Базовый','Четыре главные причины по всем инструментам'],['С фильтрами','Выбор инструмента и срочности на обзоре'],['Персональный','Свои правила, пороги и напоминания'],['Фильтры и настройки','Свои правила и быстрый отбор по инструменту и срочности'],['По инструментам','Выбор инструментов для главной. Фильтры в полном списке']]
+const now=Date.now(),hour=3600000
+const time=t=>new Date(t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})
+const deadline=t=>(new Date(t).toDateString()===new Date().toDateString()?'Сегодня':'Завтра')+' до '+time(t)
+const data=[
+[0,0,'Закончился бюджет','Показы остановлены','Пополнить бюджет',['Зимние ботинки','Пуховики женские','Термобельё']],
+[0,0,'В 1 кампании исчерпан дневной лимит','Показы остановлены','Настроить лимит',['Шапки · CPC']],
+[1,0,'Модерация отклонила 1 баннер','Запуск заблокирован','Исправить',['Зимняя коллекция']],
+[2,0,'Истекает бронь на 1 размещение','','Подтвердить бронь',['Москва, проспект Мира, 12'],55],
+[1,1,'Нужно согласовать 1 флайт','','Открыть',['Подарки к празднику'],240],
+[2,1,'Ожидает оплаты 1 размещение','','Открыть оплату',['Казань, ул. Баумана, 8'],360],
+[2,1,'Нужно согласовать 1 макет','','Согласовать материал',['Скидки на обувь'],420],
+[0,1,'В 1 кампании бюджета осталось на 2 часа','Риск остановки','Пополнить бюджет',['Зимние перчатки']],
+[0,1,'В 1 кампании лимита осталось на час','Риск остановки','Увеличить лимит',['Свитеры · CPC']],
+[0,2,'Нет показов за вчера','Ставка ниже минимума','К кампаниям',['Шарфы','Варежки','Сумки','Рюкзаки']]
+].map(([channel,level,title,status,action,items,minutes],id)=>({id,channel,level,title,status,action,items,due:minutes?now+minutes*60000:Infinity}))
+const labels=['Закончился бюджет','Исчерпан дневной лимит','Отклонена модерация','Истекает бронь','Согласование флайта','Оплата размещения','Согласование макета','Заканчивается бюджет','Заканчивается дневной лимит','Нет показов']
+const profiles=['Только критичное','Сбалансированный','Расширенный']
+const panel=$('panel')
+let mode=Math.max(0,['base','filters','personal','combined','channels'].indexOf(location.hash.slice(1))),channel=-1,level=-1
+let profile=1,enabled=data.map(d=>d.level<=1),threshold=3,traffic=24,snooze={},timer,undoId
+const active=()=>data.filter(d=>d.items.length&&d.due>Date.now())
+let homeChannels=channels.map(()=>true)
+const channelKey='attention-lab.homeChannels'
+try{
+ const saved=JSON.parse(localStorage.getItem(channelKey))
+ if(Array.isArray(saved)&&saved.length===channels.length&&saved.every(x=>typeof x==='boolean'))homeChannels=saved
+}catch{}
+const allowed=d=>mode===4?homeChannels[d.channel]:enabled[d.id]&&!(d.id===7&&threshold<2)&&!(d.id===9&&traffic>24)
+const withFilters=()=>mode===1||mode===3
+const forHome=()=>active().filter(d=>mode===4?allowed(d):mode<2||allowed(d)&&!(snooze[d.id]>Date.now()))
+const inChannel=d=>channel<0||channel===d.channel
+function filterBar(source){
+ const subset=source.filter(inChannel)
+ const chips=['Все','Критичные','Риски','Диагностика'].map((name,i)=>{
+  const n=subset.filter(d=>i===0||d.level===i-1).length
+  return `<button data-level="${i-1}" aria-pressed="${level===i-1}">${name} ${n}</button>`
+ }).join('')
+ const options=['Все инструменты',...channels].map((c,i)=>`<option value="${i-1}" ${channel===i-1?'selected':''}>${c}</option>`).join('')
+ return `<div class="filters"><div class="levels">${chips}</div><select id="channel" aria-label="Инструмент">${options}</select>${level>=0||channel>=0?'<button class="resetFilter" data-clear>Сбросить</button>':''}</div>`
+}
+const title=d=>[0,9].includes(d.id)?'В '+d.items.length+(d.items.length===1?' кампании':' кампаниях')+(d.id===0?' закончился бюджет':' вчера не было показов'):d.title
+const icon='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h6m4 0h6M2 14h10m4 0h2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="14" r="2"/></svg>'
+function row(d,full=false){
+ let status=isFinite(d.due)?deadline(d.due):d.status
+ let reason=mode===4?full&&!allowed(d)?'Скрыто на главной':'':mode>=2&&full?(snooze[d.id]>Date.now()?'Отложено до '+time(snooze[d.id]):!allowed(d)?'Скрыто на главной':''):''
+ return `<article class="line"><div class="copy"><h3>${title(d)}</h3><div class="meta"><span class="tag t${d.level}">${status}</span><small>${channels[d.channel]}${d.items.length===1?' · '+d.items[0]:''}</small></div>
+ ${reason?'<small>'+reason+'</small>':''}</div><div class="tools"><button class="link" data-do="${d.id}">${d.action}</button>
+ ${mode>=2&&mode!==4?(snooze[d.id]>Date.now()?'<button data-restore="'+d.id+'">Вернуть</button>':'<button class="more" aria-label="Отложить: '+d.title+'" data-sleep="'+d.id+'">•••</button>'):''}</div></article>`
+}
+function render(){
+ $('modes').innerHTML=concepts.map(([name,desc],i)=>`<button data-mode="${i}" aria-pressed="${mode===i}"><i>0${i+1}</i><span><b>${name}</b><small>${desc}</small></span></button>`).join('')
+ const source=forHome(),total=active().length
+ const list=withFilters()?source.filter(d=>inChannel(d)&&(level<0||level===d.level)):source
+ const profileName=profiles[profile]||'Свои настройки'
+ $('all').textContent='Все рекомендации · '+total
+ $('channelGear').hidden=mode!==4
+ $('channelGear').innerHTML=icon
+ $('profileButton').hidden=mode!==3
+ $('profileButton').innerHTML=icon+profileName
+ $('profileButton').title=mode===4?'Настроить инструменты':'Настроить рекомендации'
+ $('profileButton').setAttribute('aria-label',$('profileButton').title)
+ $('options').innerHTML=withFilters()?filterBar(source):mode===2?
+ `<div class="summary"><span>${profileName} · ${list.length} из ${total}</span><button data-settings>${icon} Настроить</button></div>`:''
+ const filtered=source.length>0&&withFilters()
+ const blankTitle=mode===4&&!homeChannels.some(Boolean)?'Все инструменты скрыты на главной':mode===4&&total?'В выбранных инструментах нет важных событий':!total?'Нет важных событий':filtered?'Нет рекомендаций по этим фильтрам':'Нет подходящих рекомендаций'
+ const blankAction=mode===4?'<button class="link" data-settings>Настроить инструменты</button>':!total?'':filtered?'<button class="link" data-clear>Сбросить фильтры</button>':'<button class="link" data-settings>Изменить настройки</button>'
+ $('rows').innerHTML=list.slice(0,4).map(d=>row(d)).join('')||`<div class="blank"><h3>${blankTitle}</h3>${blankAction}</div>`
+ $('count').textContent='На главной '+Math.min(4,list.length)+' из '+list.length+(mode===3&&total>source.length?' · Скрыто и отложено — '+(total-source.length):'')+' · Демо'
+ clearTimeout(timer)
+ let next=Math.min(...active().map(d=>d.due),...Object.values(snooze).filter(t=>t>Date.now()))
+ if(isFinite(next))timer=setTimeout(render,Math.max(1,next-Date.now()+10))
+}
+function openPanel(heading,content){
+ panel.innerHTML=`<div class="bar"><h2 id="heading">${heading}</h2><button class="close" aria-label="Закрыть" data-close>×</button></div>${content}`
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function all(){
+ const source=active()
+ if(mode!==4)return openPanel('Все рекомендации',source.map(d=>row(d,true)).join('')||'Нет важных событий')
+ const list=source.filter(d=>inChannel(d)&&(level<0||level===d.level))
+ openPanel('Все рекомендации',`<small>Здесь доступны все инструменты, включая скрытые на главной.</small>
+ ${filterBar(source)}<small>Найдено ${list.length} из ${source.length}</small>
+ ${list.map(d=>row(d,true)).join('')||'<div class="blank">Нет рекомендаций по этим фильтрам</div>'}`)
+}
+function refreshFilters(){
+ if(mode===4&&panel.open)all()
+ else render()
+}
+function channelSettings(){
+ openPanel('Инструменты на главной',`<small>Выберите, откуда показывать рекомендации. Отключение скроет и критичные события этого инструмента. В полном списке они останутся.</small>
+ ${channels.map((name,i)=>`<label class="field channelOption"><span>${name}<small>Рекомендаций — ${active().filter(d=>d.channel===i).length}</small></span><input type="checkbox" role="switch" aria-label="${name}" ${homeChannels[i]?'checked':''}></label>`).join('')}
+ <div class="actions"><button data-close>Отмена</button><button class="primary" id="saveChannels">Сохранить</button></div>`)
+ $('saveChannels').onclick=()=>{
+  homeChannels=[...panel.querySelectorAll('[role=switch]')].map(input=>input.checked)
+  try{localStorage.setItem(channelKey,JSON.stringify(homeChannels))}catch{}
+  panel.close()
+  feedback('')
+  render()
+ }
+}
+function settings(){
+ let draft=enabled.slice(),preset=profile
+ openPanel('Настройки рекомендаций',`<small>Выберите, что показывать на главной. Все события останутся в полном списке.</small>
+ <h3>Режим</h3>${profiles.map((name,i)=>`<label class="option"><input type="radio" name="profile" value="${i}" ${i===profile?'checked':''}><span>${name}<small>${['Остановки, отклонения и срочные сроки','Критичное и риски остановки','Все события, включая диагностику'][i]}</small></span></label>`).join('')}
+ <h3>События на главной</h3>${labels.map((label,i)=>`<label class="field">${label}<input type="checkbox" data-event="${i}" ${draft[i]?'checked':''}></label>`).join('')}
+ <h3>Пороги</h3>${[['hours','Остаток бюджета, ч',[1,2,3,6,12],threshold],['traffic','Без показов, ч',[12,24,48],traffic]].map(([id,label,nums,n])=>`<label class="field">${label}<select id="${id}">${nums.map(x=>`<option ${n===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}
+ <div class="actions"><button data-close>Отмена</button><button class="primary" id="save">Сохранить</button></div>`)
+ let inputs=[...panel.querySelectorAll('[data-event]')]
+ panel.onchange=e=>{
+  if(e.target.name==='profile'){preset=+e.target.value;inputs.forEach((c,i)=>c.checked=draft[i]=data[i].level<=preset)}
+  if(e.target.hasAttribute('data-event')){draft[+e.target.dataset.event]=e.target.checked;preset=-1;panel.querySelectorAll('[name=profile]').forEach(r=>r.checked=false)}
+ }
+ $('save').onclick=()=>{enabled=draft;profile=preset;threshold=+$('hours').value;traffic=+$('traffic').value;panel.close();render()}
+}
+function later(d){
+ openPanel('Напомнить позже',`<p>${title(d)}</p>${[[.25,'Через 15 минут'],[1,'Через час'],[4,'Через 4 часа'],[24,'Завтра в это же время']].filter(([h])=>Date.now()+h*hour<d.due).map(([h,name])=>`<button class="wide" data-delay="${h}" data-id="${d.id}">${name}</button>`).join('')}${isFinite(d.due)?'<small>Срок — '+deadline(d.due).toLowerCase()+'. Отложить за пределы срока нельзя.</small>':''}`)
+}
+function feedback(msg,id){
+ $('feedback').textContent=msg;undoId=id
+ if(id!=null)$('feedback').insertAdjacentHTML('beforeend',' <button data-undo>Отменить</button>')
+}
+function act(d){
+ const value=[1000,3000,'Куртки сезона',null,null,null,null,1000,3000,150][d.id]
+ const label=['На каждую кампанию, ₽','Новый дневной лимит, ₽','Заголовок баннера','','','','','Сумма пополнения, ₽','Новый лимит, ₽','Ставка CPM, ₽'][d.id]
+ const submit=['Пополнить всё','Сохранить лимит','Отправить на модерацию','Подтвердить бронь','Согласовать флайт','Оплатить 54 000 ₽','Согласовать макет','Пополнить','Сохранить лимит','Изменить ставки'][d.id]
+ openPanel(title(d),`<form><small>${channels[d.channel]} · Демо без реальных операций</small>${d.items.map((x,i)=>`<label class="option"><input type="checkbox" checked value="${i}"><span>${x}</span></label>`).join('')}
+ ${label?`<label class="field">${label}<input type="${typeof value==='number'?'number':'text'}" required min="${[1,8].includes(d.id)?2001:d.id===9?150:1}" value="${value}"></label>`:''}
+ <div class="actions"><button type="button" data-close>Отмена</button><button class="primary">${submit}</button></div></form>`)
+ const form=panel.querySelector('form'),checks=[...form.querySelectorAll('[type=checkbox]')],button=form.querySelector('.primary')
+ form.oninput=()=>{button.disabled=!checks.some(c=>c.checked);if(!d.id)button.textContent=checks.every(c=>c.checked)?'Пополнить всё':'Пополнить выбранные'}
+ form.onsubmit=e=>{e.preventDefault();if(!active().includes(d))return openPanel('Рекомендация больше не актуальна','');d.items=d.items.filter((_,i)=>!checks[i].checked);panel.close();feedback('Изменения применены в демо');render()}
+}
+document.addEventListener('change',e=>{if(e.target.id==='channel'){channel=+e.target.value;refreshFilters()}})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const x=b.dataset
+ if(b.id==='reset'){try{localStorage.removeItem(channelKey)}catch{}location.reload()}
+ if(b.id==='all')all()
+ if('close' in x)panel.close()
+ if('mode' in x){if(mode!==+x.mode)channel=level=-1;mode=+x.mode;history.replaceState(null,'','#'+['base','filters','personal','combined','channels'][mode]);feedback('');render()}
+ if('level' in x){level=+x.level;refreshFilters()}
+ if('clear' in x){channel=level=-1;refreshFilters()}
+ if('settings' in x)mode===4?channelSettings():settings()
+ if('do' in x)act(data[x.do])
+ if('sleep' in x)later(data[x.sleep])
+ if('delay' in x){const t=Date.now()+Number(x.delay)*hour;if(t<data[x.id].due){snooze[x.id]=t;feedback('Отложено до '+time(t),x.id)}panel.close();render()}
+ if('undo' in x||'restore' in x){delete snooze[x.restore??undoId];feedback('');render();if(panel.open)all()}
+})
+render()
+</script></html>

@@ -1054,6 +1054,7 @@ section[aria-labelledby] > div.wb-allhd{position:relative}
 (()=>{const ARROW='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 CHEV='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const run=()=>{document.querySelectorAll('main section[aria-labelledby]').forEach(sec=>{const hd=sec.firstElementChild;if(!hd||!hd.querySelector('h1,h2,h3'))return;
+  if(sec.getAttribute('aria-labelledby')==='attention-title')return;
   const orig=[...sec.querySelectorAll('button')].find(b=>!hd.contains(b)&&!b.closest('.wb-allbtn')&&/^Все\s/.test(b.textContent.trim()));
   let p=hd.querySelector(':scope > .wb-allbtn');
   if(!orig){if(p)p.remove();return}
@@ -1067,4 +1068,5 @@ const run=()=>{document.querySelectorAll('main section[aria-labelledby]').forEac
  })};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});run()})();
 </script>
+<link rel="stylesheet" href="./attention.css?v=toolCards3"><script src="./attention.js?v=toolCards3"></script>
 </body></html>
