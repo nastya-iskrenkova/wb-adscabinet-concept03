@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 
 const password = process.env.PREVIEW_PASSWORD;
-if (!password) {
-  console.error('Укажите PREVIEW_PASSWORD перед запуском превью.');
+const passwordHash = process.env.PREVIEW_PASSWORD_SHA256;
+if (!password && !/^[a-f0-9]{64}$/i.test(passwordHash ?? '')) {
+  console.error('Укажите PREVIEW_PASSWORD или PREVIEW_PASSWORD_SHA256 перед запуском превью.');
   process.exit(1);
 }
 
@@ -32,7 +33,7 @@ const mime = {
 };
 
 const digest = value => createHash('sha256').update(value).digest();
-const expected = digest(password);
+const expected = password ? digest(password) : Buffer.from(passwordHash, 'hex');
 
 function isAuthorized(header) {
   const token = /(?:^|;\s*)ads_preview=([a-f0-9]{64})(?:;|$)/.exec(header ?? '')?.[1];
@@ -83,6 +84,10 @@ const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(204).end();
+      return;
+    }
     if (req.method === 'POST' && loginPages.has(url.pathname)) {
       await signIn(req, res, url);
       return;
