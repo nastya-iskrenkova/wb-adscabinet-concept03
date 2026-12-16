@@ -103,11 +103,11 @@
       `<span data-tile="${n}" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></span>`).join('')}</span>`
   }
   const chevron='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  const growthOffers=[
+  let growthOffers=[
     {key:'bonus', tag:'Доступно 3 000 бонусов', title:'Запустите кампанию за бонусы', detail:'Продвижение товаров', action:'Использовать бонусы'},
     {key:'conversion', tag:'Конверсия в заказ 12% за 7 дней', title:'Продвиньте товар с высокой конверсией', detail:'Продвижение · Фоторамка 10×15, дерево', action:'Продвинуть товар'}
   ]
-  const canShowGrowth=()=>visual==='growth'&&selectedChannels.includes(promo)
+  const canShowGrowth=()=>visual==='growth'&&growthOffers.length>0&&selectedChannels.includes(promo)
   const homeTaskLimit=()=>canShowGrowth()?4-growthOffers.length:4
 
   function growthRows(){
@@ -351,7 +351,7 @@
     const content=matches.map(items=>row(items,true)).join('')+
       (growthCount&&(severity==='all'||growthOnly)?growthRows():'')
     const noMatches=controls&&!toolsFilter.length?'<div class="tv-clear">Выберите хотя бы один инструмент</div>':
-      growthOnly?'<div class="tv-clear">Нет предложений для роста по выбранным инструментам</div>':
+      growthOnly?`<div class="tv-clear">${growthOffers.length?'Нет предложений для роста по выбранным инструментам':'Все предложения для роста применены'}</div>`:
       list.length||growthCount?'<div class="tv-clear">Нет рекомендаций по этим фильтрам</div>':failure?'':clearState()
     panel('Все рекомендации',`<div class="tv-body">${content||noMatches}${growthOnly?'':error()}</div>`,false,controls)
     if(controls){
@@ -549,8 +549,16 @@
     if(b.hasAttribute('data-close'))return dialog.close()
     if(pending)return progress()
     if(b.dataset.growth){
-      const open=()=>window.wbOpenCreate?.(b.dataset.growth)
-      if(dialog.open){
+      const key=b.dataset.growth
+      const fromList=dialog.open
+      const open=()=>window.wbOpenCreate?.(key,applied=>{
+        if(applied){
+          growthOffers=growthOffers.filter(offer=>offer.key!==key)
+          render()
+        }
+        if(fromList&&host?.isConnected&&visual==='growth')all('[data-severity="'+severity+'"]')
+      })
+      if(fromList){
         dialog.addEventListener('close',open,{once:true})
         dialog.close()
       }else open()

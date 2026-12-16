@@ -135,7 +135,7 @@
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   function close() { if (!root || root.classList.contains('out')) return; const r = root; r.classList.add('out'); setTimeout(() => r.remove(), 200); root = null; document.documentElement.classList.remove('ccm-lock'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function open(forceTool, growth) {
+  function open(forceTool, growth, onComplete) {
     if (root) return;
     lastFocus = document.activeElement; S = init();
     // Инструмент по умолчанию — по текущему разделу
@@ -176,7 +176,13 @@
         const demoMessage = S.growth && S.tool === 'promo'
           ? (S.useBonus ? 'Демо: кампания с бонусами подготовлена' : 'Демо: кампания подготовлена')
           : msg;
-        close(); toast(demoMessage);
+        const applied = S.tool === 'promo' && (
+          (growth === 'bonus' && S.useBonus) ||
+          (growth === 'conversion' && S.sel.includes('f1'))
+        );
+        close();
+        toast(demoMessage);
+        onComplete?.(applied);
       }
     });
     root.addEventListener('input', ev => { if (ev.target.dataset.a === 'query') set({ query: ev.target.value, open: true }); });
@@ -194,7 +200,7 @@
     if (!b || (root && root.contains(b)) || b.textContent.trim() !== 'Создать кампанию') return;
     ev.preventDefault(); ev.stopPropagation(); open();
   }, true);
-  window.wbOpenCreate = growth => open(growth ? 'promo' : undefined, growth);
+  window.wbOpenCreate = (growth, onComplete) => open(growth ? 'promo' : undefined, growth, onComplete);
 
   // «Подключить» в «Вкладе каналов» открывает окно создания с нужным инструментом
   window.addEventListener('click', ev => {
